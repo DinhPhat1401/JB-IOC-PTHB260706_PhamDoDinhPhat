@@ -1,5 +1,6 @@
 package edu.rk.camel.jbiocpthb260706_phamdodinhphat.service.impl;
 
+import ch.qos.logback.core.util.FileUtil;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request.BuildingRequest;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.entity.Building;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.repository.I_BuildingRepository;
@@ -8,8 +9,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Service
@@ -49,7 +53,7 @@ public class BuildingServiceImpl implements I_Service {
     }
 
 
-    public Building updateBuilding(Long id, BuildingRequest buildingRequest) {
+    public Building updateBuilding(Long id, BuildingRequest buildingRequest, MultipartFile file) {
         if (!buildingRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tòa nhà với ID: " + id);
         }
@@ -57,7 +61,12 @@ public class BuildingServiceImpl implements I_Service {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Tòa nhà với tên: " + buildingRequest.getBuildingName() + " đã tồn tại");
         }
+
         Building building = buildingRepository.findById(id).get();
+        buildingRequest.setDesign(buildingRequest.getDesign());
+        if (file != null && !file.isEmpty()){
+            buildingRequest.setDesign(uploadImage(file));
+        }
         mapData(building, buildingRequest);
         return buildingRepository.save(building);
     }
@@ -91,6 +100,7 @@ public class BuildingServiceImpl implements I_Service {
     }
 
 
+
     public void mapData(Building building, BuildingRequest buildingRequest) {
         building.setBuildingName(buildingRequest.getBuildingName());
         building.setBuildingArea(buildingRequest.getBuildingArea());
@@ -100,6 +110,31 @@ public class BuildingServiceImpl implements I_Service {
         building.setTimeUnit(buildingRequest.getTimeUnit());
         building.setDesign(buildingRequest.getDesign());
         building.setContent(buildingRequest.getContent());
+    }
+
+    @Override
+    public String uploadImage(MultipartFile file) {
+        String extension;
+        if ("image/jpeg".equals(file.getContentType())) {
+            extension = ".jpg";
+        } else if ("image/png".equals(file.getContentType())) {
+            extension = ".png";
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng file không hợp lệ. Chỉ chấp nhận định dạng JPEG hoặc PNG.");
+        }
+        try{
+            Path uploadPath = Path.of("uploads");
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+            String fileName = System.currentTimeMillis() + extension;
+            Path filePath = uploadPath.resolve(fileName);
+            file.transferTo(filePath.toFile());
+            return "/uploads/" + fileName;
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Lỗi khi tải lên file: " + e.getMessage());
+
+        }
     }
 
 }

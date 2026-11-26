@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/buildings")
@@ -50,11 +51,13 @@ public class BuildingController {
 
 //    Cập nhật thông tin tòa nhà theo ID
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateBuilding(@PathVariable Long id, @Valid @RequestBody BuildingRequest buildingRequest) {
+    @PutMapping(value = "/{id}" , consumes = {"multipart/form-data"})
+    public ResponseEntity<?> updateBuilding(@PathVariable Long id,
+                                            @Valid @RequestBody BuildingRequest buildingRequest,
+                                            @RequestParam(required = false) MultipartFile file) {
         return ResponseEntity.ok(new ApiResponse<>(true,
                 "Cập nhật tòa nhà thành công",
-                buildingService.updateBuilding(id, buildingRequest),
+                buildingService.updateBuilding(id, buildingRequest, file),
                 null,
                 200));
     }
