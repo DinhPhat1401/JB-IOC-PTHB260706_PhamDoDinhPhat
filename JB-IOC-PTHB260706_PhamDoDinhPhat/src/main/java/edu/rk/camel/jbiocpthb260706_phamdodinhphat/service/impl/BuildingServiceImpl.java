@@ -1,22 +1,22 @@
-package edu.rk.camel.jbiocpthb260706_phamdodinhphat.service;
+package edu.rk.camel.jbiocpthb260706_phamdodinhphat.service.impl;
 
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request.BuildingRequest;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.entity.Building;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.repository.I_BuildingRepository;
+import edu.rk.camel.jbiocpthb260706_phamdodinhphat.service.I_Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
-public class BuildingService {
+public class BuildingServiceImpl implements I_Service {
     private final I_BuildingRepository buildingRepository;
 
-    public BuildingService(I_BuildingRepository buildingRepository) {
+    public BuildingServiceImpl(I_BuildingRepository buildingRepository) {
         this.buildingRepository = buildingRepository;
     }
 

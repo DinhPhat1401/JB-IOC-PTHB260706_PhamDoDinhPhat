@@ -3,10 +3,9 @@ package edu.rk.camel.jbiocpthb260706_phamdodinhphat.controller;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request.BuildingRequest;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request.StatusRequest;
 import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.response.ApiResponse;
-import edu.rk.camel.jbiocpthb260706_phamdodinhphat.service.BuildingService;
+import edu.rk.camel.jbiocpthb260706_phamdodinhphat.service.impl.BuildingServiceImpl;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/buildings")
 @RequiredArgsConstructor
 public class BuildingController {
-    private final BuildingService buildingService;
+    private final BuildingServiceImpl buildingService;
 // Lấy danh sách tòa nhà
     @GetMapping
     public ResponseEntity<?> findAllBuildings(@RequestParam(defaultValue = "0") int page) {
