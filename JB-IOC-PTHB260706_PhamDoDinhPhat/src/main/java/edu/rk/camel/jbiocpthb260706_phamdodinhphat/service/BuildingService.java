@@ -1,0 +1,105 @@
+package edu.rk.camel.jbiocpthb260706_phamdodinhphat.service;
+
+import edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request.BuildingRequest;
+import edu.rk.camel.jbiocpthb260706_phamdodinhphat.entity.Building;
+import edu.rk.camel.jbiocpthb260706_phamdodinhphat.repository.I_BuildingRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+public class BuildingService {
+    private final I_BuildingRepository buildingRepository;
+
+    public BuildingService(I_BuildingRepository buildingRepository) {
+        this.buildingRepository = buildingRepository;
+    }
+
+//    -----------------------------------------------
+
+    public Building getBuildingById(Long id) {
+        return buildingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tòa nhà với ID: " + id));
+    }
+
+    public Building saveBuilding(BuildingRequest buildingRequest) {
+        if (buildingRepository.existsByBuildingName(buildingRequest.getBuildingName())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Tòa nhà với tên: " + buildingRequest.getBuildingName() + " đã tồn tại");
+        }
+        Building building = new Building();
+        mapData(building, buildingRequest);
+        return buildingRepository.save(building);
+    }
+
+//    public List<Building> getAllBuildings() {
+//        return buildingRepository.findAll();
+//    }
+
+    public Page<Building> getAllBuildings(int page) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Số trang không hợp lệ");
+
+        };
+        return buildingRepository.findAll(Pageable.ofSize(5).withPage(page));
+    }
+
+
+    public Building updateBuilding(Long id, BuildingRequest buildingRequest) {
+        if (!buildingRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tòa nhà với ID: " + id);
+        }
+        if (buildingRepository.existsByBuildingName(buildingRequest.getBuildingName())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Tòa nhà với tên: " + buildingRequest.getBuildingName() + " đã tồn tại");
+        }
+        Building building = buildingRepository.findById(id).get();
+        mapData(building, buildingRequest);
+        return buildingRepository.save(building);
+    }
+
+    public Building updateStatus(Long id, Short status) {
+        Building building = buildingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tòa nhà với ID: " + id));
+        if (status < 0 || status > 2 || status == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ");
+
+        }if (building.getStatus() == 2) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể thay đổi trạng thái của tòa nhà đã hoàn thành");
+        }
+        if (building.getStatus() == status) {
+            return building;
+        }
+        building.setStatus(status);
+        return buildingRepository.save(building);
+    }
+
+    public List<Building> searchByStatus(Short status) {
+        if (status < 0 || status > 2 || status == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ");
+        }
+        return buildingRepository.findByStatus(status);
+    }
+
+
+
+    public List<Building> searchByName(String buildingName) {
+        return buildingRepository.findByBuildingNameContainingIgnoreCase(buildingName);
+    }
+
+
+    public void mapData(Building building, BuildingRequest buildingRequest) {
+        building.setBuildingName(buildingRequest.getBuildingName());
+        building.setBuildingArea(buildingRequest.getBuildingArea());
+        building.setAreaUnit(buildingRequest.getAreaUnit());
+        building.setStartDate(buildingRequest.getStartDate());
+        building.setTime(buildingRequest.getTime());
+        building.setTimeUnit(buildingRequest.getTimeUnit());
+        building.setDesign(buildingRequest.getDesign());
+        building.setContent(buildingRequest.getContent());
+    }
+
+}
