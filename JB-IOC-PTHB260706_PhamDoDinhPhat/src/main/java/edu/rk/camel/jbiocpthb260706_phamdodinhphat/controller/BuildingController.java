@@ -53,7 +53,7 @@ public class BuildingController {
 
     @PutMapping(value = "/{id}" , consumes = {"multipart/form-data"})
     public ResponseEntity<?> updateBuilding(@PathVariable Long id,
-                                            @Valid @RequestBody BuildingRequest buildingRequest,
+                                            @Valid @ModelAttribute BuildingRequest buildingRequest,
                                             @RequestParam(required = false) MultipartFile file) {
         return ResponseEntity.ok(new ApiResponse<>(true,
                 "Cập nhật tòa nhà thành công",
