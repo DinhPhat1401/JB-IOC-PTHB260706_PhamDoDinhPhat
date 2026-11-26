@@ -1,9 +1,7 @@
 package edu.rk.camel.jbiocpthb260706_phamdodinhphat.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -61,9 +59,9 @@ public class Building {
     private String content;
 
     @NotNull (message = "Trạng thái tòa nhà không được rỗng")
-    @Size(min = -1, max = 2, message = "Trạng thái tòa nhà chỉ nhận giá trị 0, 1 hoặc 2")
-    @ColumnDefault("1")
+    @Min(0)
+    @Max(2)
     @Column(name = "status", nullable = false)
-    private short  Status;
+    private short  Status =1;
 
 }

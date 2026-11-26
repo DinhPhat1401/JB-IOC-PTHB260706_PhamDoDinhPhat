@@ -1,5 +1,7 @@
 package edu.rk.camel.jbiocpthb260706_phamdodinhphat.dto.request;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -14,7 +16,7 @@ import org.hibernate.annotations.ColumnDefault;
 @AllArgsConstructor
 public class StatusRequest {
     @NotNull(message = "Trạng thái tòa nhà không được rỗng")
-    @Size(min = -1, max = 2, message = "Trạng thái tòa nhà chỉ nhận giá trị 0, 1 hoặc 2")
-    @ColumnDefault("1")
+    @Min(value = 0, message = "Trạng thái tòa nhà chỉ nhận giá trị 0, 1 hoặc 2")
+    @Max(value = 2, message = "Trạng thái tòa nhà chỉ nhận giá trị 0, 1 hoặc 2")
     private Short status;
 }
